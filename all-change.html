@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Change - Interactive Vocabulary Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            min-width: 150px;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom-color: #667eea;
+            color: #667eea;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .activity-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .activity-header h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .activity-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: #6c757d;
+        }
+
+        /* Activity 1: Visual Matcher - Drag and Drop */
+        .matcher-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .expressions-list, .situations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .expression-item, .situation-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .expression-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .expression-item.dragging {
+            opacity: 0.5;
+        }
+
+        .situation-item {
+            min-height: 80px;
+            cursor: default;
+            border: 2px dashed #ccc;
+        }
+
+        .situation-item.has-drop {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .situation-emoji {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .dropped-expression {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .situation-item.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .situation-item.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        /* Activity 2: Definition Matching */
+        .matching-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .match-item {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .expression-box {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .definition-box {
+            color: #555;
+        }
+
+        select {
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        select.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        select.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        /* Activity 3: Context Clues */
+        .context-item {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .context-text {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .context-blank {
+            background: #fff;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            padding: 2px 10px;
+            display: inline-block;
+            min-width: 150px;
+        }
+
+        /* Activity 4: Gap-Fill */
+        .gapfill-sentence {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            line-height: 2;
+        }
+
+        /* Activity 5: Story Sequencing */
+        .story-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .story-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .story-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .story-text {
+            flex: 1;
+            color: #333;
+        }
+
+        /* Feedback Messages */
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1 1 50%;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .matcher-container {
+                grid-template-columns: 1fr;
+            }
+
+            .match-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔄 All Change</h1>
+            <p>Master 15 Essential Expressions About Change</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <div class="tab active" onclick="openTab(event, 'activity1')">📍 Visual Matcher</div>
+            <div class="tab" onclick="openTab(event, 'activity2')">📚 Definitions</div>
+            <div class="tab" onclick="openTab(event, 'activity3')">💭 Context Clues</div>
+            <div class="tab" onclick="openTab(event, 'activity4')">✍️ Gap-Fill</div>
+            <div class="tab" onclick="openTab(event, 'activity5')">📖 Story</div>
+        </div>
+
+        <!-- Activity 1: Visual Matcher -->
+        <div id="activity1" class="tab-content active">
+            <div class="activity-header">
+                <h2>📍 Match Expressions to Situations</h2>
+                <p>Drag each expression to the situation where it would be used</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress1" style="width: 0%">0/10</div>
+            </div>
+
+            <div class="matcher-container">
+                <div class="expressions-list" id="expressionsList">
+                    <div class="expression-item" draggable="true" data-expression="turn over a new leaf">
+                        turn over a new leaf
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="a change of heart">
+                        a change of heart
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="set in one's ways">
+                        set in one's ways
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="break the mold">
+                        break the mold
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="winds of change">
+                        winds of change
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="embrace change">
+                        embrace change
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="resist change">
+                        resist change
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="undergo a transformation">
+                        undergo a transformation
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="bring about change">
+                        bring about change
+                    </div>
+                    <div class="expression-item" draggable="true" data-expression="have a change of scene">
+                        have a change of scene
+                    </div>
+                </div>
+
+                <div class="situations-list" id="situationsList">
+                    <div class="situation-item" data-answer="turn over a new leaf">
+                        <div class="situation-emoji">🎯</div>
+                        <div>After failing the exam, he decided to study seriously from now on</div>
+                    </div>
+                    <div class="situation-item" data-answer="a change of heart">
+                        <div class="situation-emoji">💭</div>
+                        <div>She was going to quit her job, but now she wants to stay</div>
+                    </div>
+                    <div class="situation-item" data-answer="set in one's ways">
+                        <div class="situation-emoji">🧓</div>
+                        <div>My grandfather refuses to use a smartphone - he's too comfortable with his old habits</div>
+                    </div>
+                    <div class="situation-item" data-answer="break the mold">
+                        <div class="situation-emoji">💡</div>
+                        <div>This innovative company does business completely differently from traditional firms</div>
+                    </div>
+                    <div class="situation-item" data-answer="winds of change">
+                        <div class="situation-emoji">🌪️</div>
+                        <div>Political and social forces are transforming the country rapidly</div>
+                    </div>
+                    <div class="situation-item" data-answer="embrace change">
+                        <div class="situation-emoji">🤗</div>
+                        <div>Rather than being afraid, she welcomes new opportunities with enthusiasm</div>
+                    </div>
+                    <div class="situation-item" data-answer="resist change">
+                        <div class="situation-emoji">🚫</div>
+                        <div>The employees don't want to accept the new management system</div>
+                    </div>
+                    <div class="situation-item" data-answer="undergo a transformation">
+                        <div class="situation-emoji">🦋</div>
+                        <div>The city has experienced dramatic changes over the past decade</div>
+                    </div>
+                    <div class="situation-item" data-answer="bring about change">
+                        <div class="situation-emoji">⚡</div>
+                        <div>The new policy will cause significant improvements in healthcare</div>
+                    </div>
+                    <div class="situation-item" data-answer="have a change of scene">
+                        <div class="situation-emoji">✈️</div>
+                        <div>Working from home was boring, so she went to work at a café</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback1"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkActivity1()">Check Answers</button>
+                <button class="btn btn-reset" onclick="resetActivity1()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Activity 2: Definition Matching -->
+        <div id="activity2" class="tab-content">
+            <div class="activity-header">
+                <h2>📚 Match Definitions</h2>
+                <p>Choose the correct definition for each expression</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress2" style="width: 0%">0/10</div>
+            </div>
+
+            <div class="matching-grid" id="matchingGrid">
+                <!-- Items will be generated by JavaScript -->
+            </div>
+
+            <div class="feedback" id="feedback2"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkActivity2()">Check Answers</button>
+                <button class="btn btn-reset" onclick="resetActivity2()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Activity 3: Context Clues -->
+        <div id="activity3" class="tab-content">
+            <div class="activity-header">
+                <h2>💭 Context Clues</h2>
+                <p>Choose the best expression to complete each context</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress3" style="width: 0%">0/10</div>
+            </div>
+
+            <div id="contextContainer">
+                <!-- Items will be generated by JavaScript -->
+            </div>
+
+            <div class="feedback" id="feedback3"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkActivity3()">Check Answers</button>
+                <button class="btn btn-reset" onclick="resetActivity3()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Activity 4: Gap-Fill -->
+        <div id="activity4" class="tab-content">
+            <div class="activity-header">
+                <h2>✍️ Complete the Sentences</h2>
+                <p>Choose the correct expression to fill each gap</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress4" style="width: 0%">0/12</div>
+            </div>
+
+            <div id="gapfillContainer">
+                <!-- Items will be generated by JavaScript -->
+            </div>
+
+            <div class="feedback" id="feedback4"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkActivity4()">Check Answers</button>
+                <button class="btn btn-reset" onclick="resetActivity4()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Activity 5: Story Sequencing -->
+        <div id="activity5" class="tab-content">
+            <div class="activity-header">
+                <h2>📖 A Story of Change</h2>
+                <p>Read the story and choose the best expression for each situation</p>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress5" style="width: 0%">0/10</div>
+            </div>
+
+            <div class="story-container" id="storyContainer">
+                <!-- Items will be generated by JavaScript -->
+            </div>
+
+            <div class="feedback" id="feedback5"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkActivity5()">Check Answers</button>
+                <button class="btn btn-reset" onclick="resetActivity5()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TAB NAVIGATION ====================
+        function openTab(evt, activityId) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove('active');
+            }
+
+            const tabs = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+
+            document.getElementById(activityId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // ==================== ACTIVITY 1: DRAG AND DROP ====================
+        let draggedElement = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupDragAndDrop();
+            setupActivity2();
+            setupActivity3();
+            setupActivity4();
+            setupActivity5();
+        });
+
+        function setupDragAndDrop() {
+            const expressions = document.querySelectorAll('.expression-item');
+            const situations = document.querySelectorAll('.situation-item');
+
+            expressions.forEach(expr => {
+                expr.addEventListener('dragstart', function(e) {
+                    draggedElement = this;
+                    this.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                expr.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                });
+            });
+
+            situations.forEach(sit => {
+                sit.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+
+                sit.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    if (draggedElement && !this.classList.contains('has-drop')) {
+                        const droppedExpr = document.createElement('div');
+                        droppedExpr.className = 'dropped-expression';
+                        droppedExpr.textContent = draggedElement.dataset.expression;
+                        droppedExpr.dataset.expression = draggedElement.dataset.expression;
+                        this.appendChild(droppedExpr);
+                        this.classList.add('has-drop');
+                        draggedElement.style.opacity = '0.3';
+                        draggedElement.draggable = false;
+                        updateProgress1();
+                    }
+                });
+
+                sit.addEventListener('click', function() {
+                    if (this.classList.contains('has-drop')) {
+                        const dropped = this.querySelector('.dropped-expression');
+                        if (dropped) {
+                            const exprText = dropped.dataset.expression;
+                            const originalExpr = document.querySelector(`.expression-item[data-expression="${exprText}"]`);
+                            if (originalExpr) {
+                                originalExpr.style.opacity = '1';
+                                originalExpr.draggable = true;
+                            }
+                            dropped.remove();
+                            this.classList.remove('has-drop', 'correct', 'incorrect');
+                            updateProgress1();
+                        }
+                    }
+                });
+            });
+        }
+
+        function updateProgress1() {
+            const total = document.querySelectorAll('.situation-item').length;
+            const completed = document.querySelectorAll('.situation-item.has-drop').length;
+            const percentage = (completed / total) * 100;
+            const progressBar = document.getElementById('progress1');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total}`;
+        }
+
+        function checkActivity1() {
+            const situations = document.querySelectorAll('.situation-item');
+            let correct = 0;
+            let total = 0;
+
+            situations.forEach(sit => {
+                if (sit.classList.contains('has-drop')) {
+                    total++;
+                    const dropped = sit.querySelector('.dropped-expression');
+                    const answer = sit.dataset.answer;
+                    if (dropped.dataset.expression === answer) {
+                        sit.classList.add('correct');
+                        sit.classList.remove('incorrect');
+                        correct++;
+                    } else {
+                        sit.classList.add('incorrect');
+                        sit.classList.remove('correct');
+                    }
+                }
+            });
+
+            const feedback = document.getElementById('feedback1');
+            if (correct === 10) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '🎉 Perfect! You matched all expressions correctly!';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = `You got ${correct} out of ${total} correct. Click on incorrect answers to try again!`;
+            }
+        }
+
+        function resetActivity1() {
+            const situations = document.querySelectorAll('.situation-item');
+            const expressions = document.querySelectorAll('.expression-item');
+
+            situations.forEach(sit => {
+                const dropped = sit.querySelector('.dropped-expression');
+                if (dropped) dropped.remove();
+                sit.classList.remove('has-drop', 'correct', 'incorrect');
+            });
+
+            expressions.forEach(expr => {
+                expr.style.opacity = '1';
+                expr.draggable = true;
+            });
+
+            document.getElementById('feedback1').className = 'feedback';
+            updateProgress1();
+        }
+
+        // ==================== ACTIVITY 2: DEFINITION MATCHING ====================
+        const definitions = [
+            { expression: 'turn over a new leaf', definition: 'make a fresh start; change your behavior for the better' },
+            { expression: 'a change of heart', definition: 'change your opinion or decision about something' },
+            { expression: 'ring the changes', definition: 'add variety by doing things differently' },
+            { expression: 'chop and change', definition: 'keep changing your mind or plans' },
+            { expression: 'set in one\'s ways', definition: 'unwilling to change habits or routines' },
+            { expression: 'break the mold', definition: 'do something in a completely new way' },
+            { expression: 'winds of change', definition: 'forces that bring about transformation' },
+            { expression: 'embrace change', definition: 'welcome and accept new situations positively' },
+            { expression: 'resist change', definition: 'oppose or refuse to accept modifications' },
+            { expression: 'undergo a transformation', definition: 'experience dramatic change' }
+        ];
+
+        function setupActivity2() {
+            const container = document.getElementById('matchingGrid');
+            const shuffledDefs = [...definitions].sort(() => Math.random() - 0.5);
+
+            definitions.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerHTML = `
+                    <div class="expression-box">${item.expression}</div>
+                    <div>→</div>
+                    <select id="def${index}" onchange="updateProgress2()">
+                        <option value="">Choose definition...</option>
+                        ${shuffledDefs.map(d => `<option value="${d.expression}">${d.definition}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateProgress2() {
+            const total = definitions.length;
+            const completed = [...document.querySelectorAll('#matchingGrid select')].filter(s => s.value).length;
+            const percentage = (completed / total) * 100;
+            const progressBar = document.getElementById('progress2');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total}`;
+        }
+
+        function checkActivity2() {
+            let correct = 0;
+            definitions.forEach((item, index) => {
+                const select = document.getElementById(`def${index}`);
+                if (select.value === item.expression) {
+                    select.className = 'correct';
+                    correct++;
+                } else {
+                    select.className = 'incorrect';
+                }
+            });
+
+            const feedback = document.getElementById('feedback2');
+            if (correct === definitions.length) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '🎉 Excellent! All definitions matched correctly!';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = `You got ${correct} out of ${definitions.length} correct. Try again!`;
+            }
+        }
+
+        function resetActivity2() {
+            document.querySelectorAll('#matchingGrid select').forEach(select => {
+                select.value = '';
+                select.className = '';
+            });
+            document.getElementById('feedback2').className = 'feedback';
+            updateProgress2();
+        }
+
+        // ==================== ACTIVITY 3: CONTEXT CLUES ====================
+        const contexts = [
+            {
+                text: "After years of poor performance at work, Michael finally decided to _______. He started arriving early, completed all his tasks on time, and even volunteered for extra projects.",
+                answer: "turn over a new leaf",
+                options: ["turn over a new leaf", "set in his ways", "resist change", "chop and change"]
+            },
+            {
+                text: "The company was planning to relocate to another city, but after hearing employee concerns, management had _______. They decided to stay in their current location.",
+                answer: "a change of heart",
+                options: ["a change of heart", "winds of change", "break the mold", "undergo a transformation"]
+            },
+            {
+                text: "My grandmother is very _______. She has used the same recipes, worn the same style of clothes, and followed the same daily routine for the past 30 years.",
+                answer: "set in her ways",
+                options: ["set in her ways", "embrace change", "bring about change", "have a change of scene"]
+            },
+            {
+                text: "This startup really decided to _______. Instead of following traditional business models, they created an entirely new approach to customer service.",
+                answer: "break the mold",
+                options: ["break the mold", "resist change", "chop and change", "ring the changes"]
+            },
+            {
+                text: "The politician's speech about reform captured the _______ sweeping through the country. People everywhere were demanding social and economic transformation.",
+                answer: "winds of change",
+                options: ["winds of change", "change of heart", "change of scene", "turn over a new leaf"]
+            },
+            {
+                text: "Rather than fear the new technology, the team decided to _______. They attended training sessions and quickly adapted to the new systems.",
+                answer: "embrace change",
+                options: ["embrace change", "resist change", "undergo transformation", "chop and change"]
+            },
+            {
+                text: "Many employees _______ when the company announced the reorganization. They preferred the old structure and were reluctant to adapt.",
+                answer: "resisted change",
+                options: ["resisted change", "embraced change", "brought about change", "had a change of heart"]
+            },
+            {
+                text: "Over the past decade, this neighborhood has _______. What was once an industrial area is now full of cafés, galleries, and apartments.",
+                answer: "undergone a transformation",
+                options: ["undergone a transformation", "broken the mold", "rung the changes", "turned over a new leaf"]
+            },
+            {
+                text: "The new environmental policies will _______ in how the industry operates. Companies will need to reduce emissions significantly.",
+                answer: "bring about change",
+                options: ["bring about change", "resist change", "embrace change", "have a change of heart"]
+            },
+            {
+                text: "After working in the same office for months, Sarah needed to _______. She decided to work from a coffee shop for the afternoon.",
+                answer: "have a change of scene",
+                options: ["have a change of scene", "turn over a new leaf", "undergo transformation", "break the mold"]
+            }
+        ];
+
+        function setupActivity3() {
+            const container = document.getElementById('contextContainer');
+            contexts.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'context-item';
+                div.innerHTML = `
+                    <div class="context-text">${item.text.replace('_______', '<span class="context-blank" id="blank${index}">___</span>')}</div>
+                    <select id="context${index}" onchange="updateContextBlank(${index}); updateProgress3()">
+                        <option value="">Choose expression...</option>
+                        ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateContextBlank(index) {
+            const select = document.getElementById(`context${index}`);
+            const blank = document.getElementById(`blank${index}`);
+            blank.textContent = select.value || '___';
+        }
+
+        function updateProgress3() {
+            const total = contexts.length;
+            const completed = [...document.querySelectorAll('#contextContainer select')].filter(s => s.value).length;
+            const percentage = (completed / total) * 100;
+            const progressBar = document.getElementById('progress3');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total}`;
+        }
+
+        function checkActivity3() {
+            let correct = 0;
+            contexts.forEach((item, index) => {
+                const select = document.getElementById(`context${index}`);
+                if (select.value === item.answer) {
+                    select.className = 'correct';
+                    correct++;
+                } else {
+                    select.className = 'incorrect';
+                }
+            });
+
+            const feedback = document.getElementById('feedback3');
+            if (correct === contexts.length) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '🎉 Perfect! You understand all the contexts!';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = `You got ${correct} out of ${contexts.length} correct. Review the incorrect ones!`;
+            }
+        }
+
+        function resetActivity3() {
+            contexts.forEach((item, index) => {
+                const select = document.getElementById(`context${index}`);
+                select.value = '';
+                select.className = '';
+                updateContextBlank(index);
+            });
+            document.getElementById('feedback3').className = 'feedback';
+            updateProgress3();
+        }
+
+        // ==================== ACTIVITY 4: GAP-FILL ====================
+        const gapfillSentences = [
+            { sentence: "After failing university, Tom decided to _______ and focus completely on his studies.", answer: "turn over a new leaf" },
+            { sentence: "We were going to move abroad, but we had _______ and decided to stay.", answer: "a change of heart" },
+            { sentence: "The restaurant _______ by changing their menu every month.", answer: "rings the changes" },
+            { sentence: "Sarah keeps _______ about which car to buy - first the red one, then the blue one!", answer: "chopping and changing" },
+            { sentence: "My father is _______ - he refuses to learn how to use email.", answer: "set in his ways" },
+            { sentence: "This architect really _______ with her innovative designs.", answer: "broke the mold" },
+            { sentence: "The _______ are blowing through the education system with new technologies.", answer: "winds of change" },
+            { sentence: "Successful companies _______ rather than fear it.", answer: "embrace change" },
+            { sentence: "Many people _______ because they're comfortable with routines.", answer: "resist change" },
+            { sentence: "The city has _______ since the new mayor took office.", answer: "undergone a transformation" },
+            { sentence: "Social media has _______ in how people communicate.", answer: "brought about change" },
+            { sentence: "Working from home every day was getting boring, so I needed _______.", answer: "a change of scene" }
+        ];
+
+        const allExpressions = [
+            "turn over a new leaf", "a change of heart", "rings the changes", 
+            "chopping and changing", "set in his ways", "broke the mold",
+            "winds of change", "embrace change", "resist change",
+            "undergone a transformation", "brought about change", "a change of scene"
+        ];
+
+        function setupActivity4() {
+            const container = document.getElementById('gapfillContainer');
+            gapfillSentences.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'gapfill-sentence';
+                div.innerHTML = `
+                    <div style="margin-bottom: 10px;">${index + 1}. ${item.sentence.replace('_______', '___')}</div>
+                    <select id="gap${index}" onchange="updateProgress4()">
+                        <option value="">Choose...</option>
+                        ${allExpressions.map(expr => `<option value="${expr}">${expr}</option>`).join('')}
+                    </select>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateProgress4() {
+            const total = gapfillSentences.length;
+            const completed = [...document.querySelectorAll('#gapfillContainer select')].filter(s => s.value).length;
+            const percentage = (completed / total) * 100;
+            const progressBar = document.getElementById('progress4');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total}`;
+        }
+
+        function checkActivity4() {
+            let correct = 0;
+            gapfillSentences.forEach((item, index) => {
+                const select = document.getElementById(`gap${index}`);
+                if (select.value === item.answer) {
+                    select.className = 'correct';
+                    correct++;
+                } else {
+                    select.className = 'incorrect';
+                }
+            });
+
+            const feedback = document.getElementById('feedback4');
+            if (correct === gapfillSentences.length) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '🎉 Amazing! All sentences completed correctly!';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = `You got ${correct} out of ${gapfillSentences.length} correct. Keep trying!`;
+            }
+        }
+
+        function resetActivity4() {
+            document.querySelectorAll('#gapfillContainer select').forEach(select => {
+                select.value = '';
+                select.className = '';
+            });
+            document.getElementById('feedback4').className = 'feedback';
+            updateProgress4();
+        }
+
+        // ==================== ACTIVITY 5: STORY SEQUENCING ====================
+        const story = [
+            { 
+                text: "Emma had worked at the same company for 15 years, doing the same job every day. Her colleagues often said she was _______.",
+                answer: "set in her ways",
+                options: ["set in her ways", "breaking the mold", "embracing change", "having a change of heart"]
+            },
+            {
+                text: "One day, she felt she needed _______ and took a week's holiday in the mountains.",
+                answer: "a change of scene",
+                options: ["a change of scene", "winds of change", "a change of heart", "to resist change"]
+            },
+            {
+                text: "During her trip, she noticed the _______ happening in society - everyone was talking about remote work and flexible careers.",
+                answer: "winds of change",
+                options: ["winds of change", "change of scene", "transformation", "new leaf"]
+            },
+            {
+                text: "She realized she wanted to _______ in her career and life, but felt scared.",
+                answer: "bring about change",
+                options: ["bring about change", "resist change", "chop and change", "ring the changes"]
+            },
+            {
+                text: "At first, she wanted to _______ and stay in her comfortable position.",
+                answer: "resist change",
+                options: ["resist change", "embrace change", "undergo transformation", "break the mold"]
+            },
+            {
+                text: "However, after much thought, she had _______ and decided to pursue her dream of starting a business.",
+                answer: "a change of heart",
+                options: ["a change of heart", "a change of scene", "turned over a new leaf", "broken the mold"]
+            },
+            {
+                text: "She decided to _______ and started learning new skills, networking, and planning her business.",
+                answer: "turn over a new leaf",
+                options: ["turn over a new leaf", "chop and change", "resist change", "ring the changes"]
+            },
+            {
+                text: "Rather than follow traditional business models, Emma wanted to _______ with her innovative approach.",
+                answer: "break the mold",
+                options: ["break the mold", "resist change", "chop and change", "undergo transformation"]
+            },
+            {
+                text: "She learned to _______ instead of fearing it, seeing each challenge as an opportunity.",
+                answer: "embrace change",
+                options: ["embrace change", "resist change", "have a change of heart", "ring the changes"]
+            },
+            {
+                text: "Two years later, Emma's life had _______. She now ran a successful business and felt truly fulfilled.",
+                answer: "undergone a transformation",
+                options: ["undergone a transformation", "brought about change", "broken the mold", "rung the changes"]
+            }
+        ];
+
+        function setupActivity5() {
+            const container = document.getElementById('storyContainer');
+            story.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'story-item';
+                div.innerHTML = `
+                    <div class="story-number">${index + 1}</div>
+                    <div style="flex: 1;">
+                        <div class="story-text">${item.text}</div>
+                        <select id="story${index}" onchange="updateProgress5()" style="width: 100%; margin-top: 10px;">
+                            <option value="">Choose expression...</option>
+                            ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateProgress5() {
+            const total = story.length;
+            const completed = [...document.querySelectorAll('#storyContainer select')].filter(s => s.value).length;
+            const percentage = (completed / total) * 100;
+            const progressBar = document.getElementById('progress5');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = `${completed}/${total}`;
+        }
+
+        function checkActivity5() {
+            let correct = 0;
+            story.forEach((item, index) => {
+                const select = document.getElementById(`story${index}`);
+                if (select.value === item.answer) {
+                    select.className = 'correct';
+                    correct++;
+                } else {
+                    select.className = 'incorrect';
+                }
+            });
+
+            const feedback = document.getElementById('feedback5');
+            if (correct === story.length) {
+                feedback.className = 'feedback success';
+                feedback.textContent = '🎉 Brilliant! You completed Emma\'s story perfectly!';
+            } else {
+                feedback.className = 'feedback error';
+                feedback.textContent = `You got ${correct} out of ${story.length} correct. Review the story again!`;
+            }
+        }
+
+        function resetActivity5() {
+            document.querySelectorAll('#storyContainer select').forEach(select => {
+                select.value = '';
+                select.className = '';
+            });
+            document.getElementById('feedback5').className = 'feedback';
+            updateProgress5();
+        }
+    </script>
+</body>
+</html>
